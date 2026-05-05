@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Login — Qatar Foundation Admin Portal{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-blue-700">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
+    <div class="mb-6 text-center">
+      <h1 class="text-2xl font-bold text-blue-900">Qatar Foundation</h1>
+      <p class="text-gray-500 text-sm mt-1">Admin Portal — Login</p>
+    </div>
+
+    <div id="errorBox" class="hidden bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-sm mb-4"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <input id="email" type="email" placeholder="admin@example.com"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input id="password" type="password" placeholder="Your password"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="flex items-center justify-between mb-6">
+        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+          <input id="rememberMe" type="checkbox" class="rounded border-gray-300" />
+          Remember Me
+        </label>
+        <a href="/forgot-password" class="text-sm text-blue-700 hover:underline">Forgot password?</a>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 rounded-lg transition">
+        Log In
+      </button>
+    </form>
+
+    <p class="mt-4 text-center text-sm text-gray-600">
+      Don't have an account?
+      <a href="/signup" class="text-blue-700 font-medium hover:underline">Sign up</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById('errorBox');
+    errorBox.classList.add('hidden');
+
+    const data = await API.post('/api/auth/login', {
+      email:       document.getElementById('email').value.trim(),
+      password:    document.getElementById('password').value,
+      remember_me: document.getElementById('rememberMe').checked,
+    });
+
+    if (data.success) {
+      window.location.href = '/dashboard';
+    } else {
+      errorBox.textContent = data.error || 'Login failed.';
+      errorBox.classList.remove('hidden');
+    }
+  });
+</script>
+{% endblock %}

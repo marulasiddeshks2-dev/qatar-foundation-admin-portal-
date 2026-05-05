@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Qatar Foundation Admin Portal{% endblock %}
+
+{% block content %}
+<!-- ===== NAVBAR ===== -->
+<nav class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between shadow-md">
+  <span class="text-lg font-bold tracking-wide">Qatar Foundation Admin Portal</span>
+  <div class="flex items-center gap-4">
+    <span class="text-sm opacity-80" id="adminName"></span>
+    <button onclick="logout()"
+            class="text-sm bg-white text-blue-900 font-semibold px-3 py-1 rounded-lg hover:bg-blue-50 transition">
+      Log Out
+    </button>
+  </div>
+</nav>
+
+<!-- ===== MAIN ===== -->
+<main class="max-w-6xl mx-auto px-4 py-8">
+
+  <!-- Header row -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800">Opportunity Management</h2>
+      <p class="text-gray-500 text-sm mt-1">All opportunities linked to your account</p>
+    </div>
+    <button onclick="openModal()"
+            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-2 rounded-lg transition shadow">
+      + Add New Opportunity
+    </button>
+  </div>
+
+  <!-- Cards grid -->
+  <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Filled dynamically -->
+  </div>
+
+  <!-- Empty state -->
+  <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 text-center">
+    <svg class="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+    <h3 class="text-lg font-semibold text-gray-500">No opportunities yet</h3>
+    <p class="text-gray-400 text-sm mt-1">Click "Add New Opportunity" to create your first one.</p>
+  </div>
+</main>
+
+
+<!-- ===== ADD / EDIT MODAL ===== -->
+<div id="formModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-screen overflow-y-auto p-8 relative">
+    <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+    <h3 id="modalTitle" class="text-xl font-bold text-gray-800 mb-6">Add New Opportunity</h3>
+
+    <div id="formError" class="hidden bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-sm mb-4"></div>
+
+    <form id="opportunityForm" novalidate>
+      <input type="hidden" id="editId" />
+
+      <div class="grid grid-cols-1 gap-4">
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Opportunity Name <span class="text-red-500">*</span></label>
+          <input id="f_name" type="text" placeholder="e.g. Web Development Internship"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Duration <span class="text-red-500">*</span></label>
+            <input id="f_duration" type="text" placeholder="e.g. 3 months"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Start Date <span class="text-red-500">*</span></label>
+            <input id="f_start_date" type="date"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Category <span class="text-red-500">*</span></label>
+          <select id="f_category"
+                  class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Select category…</option>
+            <option>Technology</option>
+            <option>Business</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Data Science</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description <span class="text-red-500">*</span></label>
+          <textarea id="f_description" rows="3" placeholder="Brief overview of the opportunity…"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Skills to Gain <span class="text-red-500">*</span> <span class="text-xs text-gray-400">(comma separated)</span></label>
+          <input id="f_skills" type="text" placeholder="e.g. React, Python, SQL"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Future Opportunities <span class="text-red-500">*</span></label>
+          <textarea id="f_future" rows="2" placeholder="What can participants pursue after this?"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Maximum Applicants <span class="text-xs text-gray-400">(optional)</span></label>
+          <input id="f_max_applicants" type="number" min="1" placeholder="Leave blank for unlimited"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <button type="submit"
+                class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 rounded-lg transition">
+          Save Opportunity
+        </button>
+        <button type="button" onclick="closeModal()"
+                class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ===== DETAILS MODAL ===== -->
+<div id="detailsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-screen overflow-y-auto p-8 relative">
+    <button onclick="closeDetails()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+    <h3 class="text-xl font-bold text-gray-800 mb-6">Opportunity Details</h3>
+    <div id="detailsContent" class="space-y-3 text-sm text-gray-700"></div>
+    <button onclick="closeDetails()"
+            class="mt-6 w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+      Close
+    </button>
+  </div>
+</div>
+
+
+<!-- ===== DELETE CONFIRM MODAL ===== -->
+<div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 text-center">
+    <div class="text-4xl mb-3">🗑️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">Delete Opportunity?</h3>
+    <p class="text-gray-500 text-sm mb-6">This action is permanent and cannot be undone.</p>
+    <div class="flex gap-3">
+      <button id="confirmDeleteBtn"
+              class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition">
+        Delete
+      </button>
+      <button onclick="closeDeleteModal()"
+              class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  /* -------------------------------------------------- */
+  /*  State                                             */
+  /* -------------------------------------------------- */
+  let opportunities = [];
+  let pendingDeleteId = null;
+
+  /* -------------------------------------------------- */
+  /*  Init                                              */
+  /* -------------------------------------------------- */
+  (async () => {
+    const me = await API.get('/api/auth/me');
+    if (!me.success) { window.location.href = '/login'; return; }
+    document.getElementById('adminName').textContent = me.admin.name;
+    await loadOpportunities();
+  })();
+
+  /* -------------------------------------------------- */
+  /*  Load & Render                                     */
+  /* -------------------------------------------------- */
+  async function loadOpportunities() {
+    const data = await API.get('/api/opportunities');
+    if (!data.success) return;
+    opportunities = data.opportunities;
+    renderCards();
+  }
+
+  function renderCards() {
+    const grid  = document.getElementById('cardsGrid');
+    const empty = document.getElementById('emptyState');
+    grid.innerHTML = '';
+
+    if (!opportunities.length) {
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+
+    opportunities.forEach(opp => {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow p-5 flex flex-col gap-3 border border-gray-100 hover:shadow-md transition';
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h4 class="font-bold text-gray-800 text-base leading-snug">${esc(opp.name)}</h4>
+          <span class="text-xs bg-blue-100 text-blue-800 font-medium px-2 py-0.5 rounded-full whitespace-nowrap">${esc(opp.category)}</span>
+        </div>
+        <p class="text-gray-500 text-sm line-clamp-2">${esc(opp.description)}</p>
+        <div class="text-xs text-gray-400 flex gap-4">
+          <span>⏱ ${esc(opp.duration)}</span>
+          <span>📅 ${esc(opp.start_date)}</span>
+        </div>
+        <div class="flex gap-2 mt-auto pt-2 border-t border-gray-100">
+          <button onclick="viewDetails(${opp.id})"
+                  class="flex-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-1.5 rounded-lg transition">
+            View
+          </button>
+          <button onclick="editOpportunity(${opp.id})"
+                  class="flex-1 text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium py-1.5 rounded-lg transition">
+            Edit
+          </button>
+          <button onclick="askDelete(${opp.id})"
+                  class="flex-1 text-xs bg-red-50 hover:bg-red-100 text-red-600 font-medium py-1.5 rounded-lg transition">
+            Delete
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  /* -------------------------------------------------- */
+  /*  Form Modal (Add / Edit)                           */
+  /* -------------------------------------------------- */
+  function openModal(opp = null) {
+    document.getElementById('formError').classList.add('hidden');
+    document.getElementById('opportunityForm').reset();
+    document.getElementById('editId').value = opp ? opp.id : '';
+    document.getElementById('modalTitle').textContent = opp ? 'Edit Opportunity' : 'Add New Opportunity';
+
+    if (opp) {
+      document.getElementById('f_name').value         = opp.name;
+      document.getElementById('f_duration').value     = opp.duration;
+      document.getElementById('f_start_date').value   = opp.start_date;
+      document.getElementById('f_category').value     = opp.category;
+      document.getElementById('f_description').value  = opp.description;
+      document.getElementById('f_skills').value       = opp.skills;
+      document.getElementById('f_future').value       = opp.future_opportunities;
+      document.getElementById('f_max_applicants').value = opp.max_applicants || '';
+    }
+    document.getElementById('formModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('formModal').classList.add('hidden');
+  }
+
+  document.getElementById('opportunityForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById('formError');
+    errBox.classList.add('hidden');
+
+    const editId = document.getElementById('editId').value;
+    const payload = {
+      name:                 document.getElementById('f_name').value.trim(),
+      duration:             document.getElementById('f_duration').value.trim(),
+      start_date:           document.getElementById('f_start_date').value.trim(),
+      category:             document.getElementById('f_category').value.trim(),
+      description:          document.getElementById('f_description').value.trim(),
+      skills:               document.getElementById('f_skills').value.trim(),
+      future_opportunities: document.getElementById('f_future').value.trim(),
+      max_applicants:       document.getElementById('f_max_applicants').value.trim() || null,
+    };
+
+    let data;
+    if (editId) {
+      data = await API.put(`/api/opportunities/${editId}`, payload);
+    } else {
+      data = await API.post('/api/opportunities', payload);
+    }
+
+    if (data.success) {
+      closeModal();
+      if (editId) {
+        // Update in-place
+        const idx = opportunities.findIndex(o => o.id == editId);
+        if (idx !== -1) opportunities[idx] = data.opportunity;
+      } else {
+        opportunities.unshift(data.opportunity);
+      }
+      renderCards();
+    } else {
+      const msgs = data.errors ? data.errors.join(' ') : (data.error || 'Could not save.');
+      errBox.textContent = msgs;
+      errBox.classList.remove('hidden');
+    }
+  });
+
+  /* -------------------------------------------------- */
+  /*  Details Modal                                     */
+  /* -------------------------------------------------- */
+  function viewDetails(id) {
+    const opp = opportunities.find(o => o.id === id);
+    if (!opp) return;
+
+    const rows = [
+      ['Name',                opp.name],
+      ['Category',            opp.category],
+      ['Duration',            opp.duration],
+      ['Start Date',          opp.start_date],
+      ['Description',         opp.description],
+      ['Skills to Gain',      opp.skills],
+      ['Future Opportunities',opp.future_opportunities],
+      ['Max Applicants',      opp.max_applicants || 'Unlimited'],
+    ];
+
+    document.getElementById('detailsContent').innerHTML = rows.map(([k, v]) => `
+      <div class="flex flex-col gap-0.5">
+        <span class="font-semibold text-gray-500 text-xs uppercase tracking-wide">${esc(k)}</span>
+        <span class="text-gray-800">${esc(String(v))}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('detailsModal').classList.remove('hidden');
+  }
+
+  function closeDetails() {
+    document.getElementById('detailsModal').classList.add('hidden');
+  }
+
+  /* -------------------------------------------------- */
+  /*  Edit                                              */
+  /* -------------------------------------------------- */
+  function editOpportunity(id) {
+    const opp = opportunities.find(o => o.id === id);
+    if (opp) openModal(opp);
+  }
+
+  /* -------------------------------------------------- */
+  /*  Delete                                            */
+  /* -------------------------------------------------- */
+  function askDelete(id) {
+    pendingDeleteId = id;
+    document.getElementById('deleteModal').classList.remove('hidden');
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteId = null;
+    document.getElementById('deleteModal').classList.add('hidden');
+  }
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+    if (!pendingDeleteId) return;
+    const data = await API.del(`/api/opportunities/${pendingDeleteId}`);
+    if (data.success) {
+      opportunities = opportunities.filter(o => o.id !== pendingDeleteId);
+      renderCards();
+    }
+    closeDeleteModal();
+  });
+
+  /* -------------------------------------------------- */
+  /*  Logout                                            */
+  /* -------------------------------------------------- */
+  async function logout() {
+    await API.post('/api/auth/logout', {});
+    window.location.href = '/login';
+  }
+
+  /* -------------------------------------------------- */
+  /*  Helpers                                           */
+  /* -------------------------------------------------- */
+  function esc(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+  }
+</script>
+{% endblock %}

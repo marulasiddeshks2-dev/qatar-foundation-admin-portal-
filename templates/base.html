@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Qatar Foundation Admin Portal{% endblock %}</title>
+  <!-- Tailwind CDN (matches typical admin-UI stacks) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', 'Segoe UI', sans-serif; }
+    .btn-primary   { @apply bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2 px-4 rounded transition; }
+    .btn-secondary { @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded transition; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  {% block content %}{% endblock %}
+
+  <script>
+    /* ---------- global helpers ---------- */
+    const API = {
+      async post(url, body) {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return r.json();
+      },
+      async get(url) {
+        const r = await fetch(url);
+        return r.json();
+      },
+      async put(url, body) {
+        const r = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return r.json();
+      },
+      async del(url) {
+        const r = await fetch(url, { method: 'DELETE' });
+        return r.json();
+      },
+    };
+
+    function showError(el, msg) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function hideError(el) {
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
